@@ -63,7 +63,7 @@ I've attempted to make these steps as programmatic as possible, however please r
 
 ***
 #### $EDITOR /etc/init.d/datto_sync<a name="initscript"></a>
-`#### PASTE HERE ####
+`#### PASTE HERE ####`<br />
 `#!/sbin/openrc-run`<br />
 `# $Id$`<br /><br />
 `imagefile="/mnt/backup/system.dd"`<br /><br />
@@ -107,7 +107,7 @@ I've attempted to make these steps as programmatic as possible, however please r
 &nbsp;`fi`<br />
 &nbsp;`einfo "Datto CBT is now in snapshot mode"`<br />
 `}`<br />
-`#### END HERE ####
+`#### END HERE ####`<br />
 ***
 `chmod +x /etc/init.d/datto_sync`<br />
 `rc-update add datto_sync default`
