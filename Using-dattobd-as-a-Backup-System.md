@@ -14,7 +14,7 @@ I've attempted to make these steps as programmatic as possible, however please r
 - [Custom initramfs](#initramfs)
 - [The init script](#initscript)
 - [Preparing the system for first use](#firstuse)
-- [Basic usage](#usage)
+- [Notes](#notes)
 
 ***
 #### Compiling<a name="compiling"></a>
@@ -121,6 +121,22 @@ I've attempted to make these steps as programmatic as possible, however please r
 &nbsp;&nbsp;&nbsp;`cut -d' ' -f1 |\`<br />
 &nbsp;&nbsp;&nbsp;`tr '[:upper:]' '[:lower:]')`<br />
 `imagefile="/mnt/backup/system.dd"`<br />
-`dbdctl setup-snapshot $myroot /.datto 0`<br />
+`dbdctl setup-snapshot $myroot /.datto0 0`<br />
 `dd if=/dev/datto0 ibs=4k | bar -s${imagesize} | dd of=$imagefile obs=4k`<br />
 `dbdctl transition-to-incremental 0`<br />
+`dbdctl transition-to-snapshot /.datto1 0`<br />
+`rc-service datto_sync start`<br />
+
+***
+#### Notes<a name="notes"></a>
+
+That's it.
+
+From that point on, the system will automatically do an incremental backup of the root device every time you reboot or shut down.
+
+Be aware that both the initramfs and system initscript expect the dattobd device to be in snapshot mode, and the current COW to be named "/.datto1" (specifically numbered "1"), or else it won't work, you will lose your snapshot and have to start again with a new full backup.
+
+However, the initscript is designed to ensure that this is set correctly during shutdown, regardless of the current state of the driver or the current numbering of the COW (as long as it is currently in active incremental or snapshot state at the time, which it should be unless you've manually intervened).
+
+If you want to perform manual incremental backups during each session (perhaps you rarely reboot), then you can use the following script:
+
