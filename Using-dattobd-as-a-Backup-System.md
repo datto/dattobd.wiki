@@ -12,7 +12,8 @@ I've attempted to make these steps as programmatic as possible, however please r
 - [Compiling](#compiling)
 - [Installing](#installing)
 - [Custom initramfs](#initramfs)
-- [init script](#initscript)
+- [The init script](#initscript)
+- [Preparing the system for first use](#firstuse)
 - [Basic usage](#usage)
 
 ***
@@ -61,7 +62,8 @@ I've attempted to make these steps as programmatic as possible, however please r
 `find . -print0 | cpio --null -ov --format=newc | $mycompressor -9 > /boot/${myinitramfs}`<br />
 
 ***
-#### /etc/init.d/datto_sync<a name="initscript"></a>
+#### $EDITOR /etc/init.d/datto_sync<a name="initscript"></a>
+`#### PASTE HERE ####
 `#!/sbin/openrc-run`<br />
 `# $Id$`<br /><br />
 `imagefile="/mnt/backup/system.dd"`<br /><br />
@@ -105,6 +107,10 @@ I've attempted to make these steps as programmatic as possible, however please r
 &nbsp;`fi`<br />
 &nbsp;`einfo "Datto CBT is now in snapshot mode"`<br />
 `}`<br />
+`#### END HERE ####
 ***
 `chmod +x /etc/init.d/datto_sync`<br />
 `rc-update add datto_sync default`
+
+***
+#### Preparing the system for first use<a name="firstuse"></a>
