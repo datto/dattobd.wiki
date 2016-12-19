@@ -55,5 +55,6 @@ I've attempted to make these steps as programmatic as possible, however please r
 `ln -s libdattobd.so.0 libdattobd.so`<br />
 `cd ../..`<br />
 `cp ~/tmp/dattobd/app/dbdctl ./usr/bin`<br />
+`myroot=$(mount | grep "on / " | cut -d' ' -f1)
 `sed -i '/mopts="\$.mopts.,\$.REAL_ROOTFLAGS."/a \ \ \ \ good_msg "Starting Datto CBT"\n\ \ \ \ modprobe dattobd\n\ \ \ \ dbdctl reload-snapshot /dev/sda3 /.datto1 0' ./etc/initrd.d/00-rootdev.sh`<br />
 `find . -print0 | cpio --null -ov --format=newc | $mycompressor -9 > /boot/${myinitramfs}`<br />
