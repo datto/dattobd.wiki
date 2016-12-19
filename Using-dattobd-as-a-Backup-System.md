@@ -140,6 +140,8 @@ However, the initscript is designed to ensure that this is set correctly during 
 
 If you want to perform manual incremental backups during each session (perhaps you rarely reboot), then you can use the following script:
 
+`$EDITOR /usr/local/sbin/datto_incremental_backup`<br /><br />
+***
 `#!/bin/sh`<br /><br />
 `source_uuid="c0de1f3d-ecf8-4326-9417-907fd081475b"`<br />
 `mountdir="/mnt/backup"`<br />
@@ -196,3 +198,11 @@ If you want to perform manual incremental backups during each session (perhaps y
 `update-img /dev/datto0 /.datto${oldcow} "$imagefile"`<br />
 `rm -f /.datto${oldcow}`<br />
 `dbdctl transition-to-incremental 0`<br />
+***
+Then ensure that "source_uuid" is set correctly for the root device:
+`mydev=$(mount | grep "on / " | cut -d' ' -f1 | cut -d'/' -f3)`
+`myuuid=$(ls -l /dev/disk/by-uuid | grep $mydev | cut -d' ' -f9)`
+`sed -i "s/^source_uuid.*/source_uuid=\"$myuuid\"/" /usr/local/sbin/datto_incremental_backup`
+`chmod +x /usr/local/sbin/datto_incremental_backup`
+***
+You can now manually run datto_incremental_backup whenever you want to backup, or even add it to cron for periodic automatic backup.
