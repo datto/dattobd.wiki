@@ -63,7 +63,6 @@ I've attempted to make these steps as programmatic as possible, however please r
 
 ***
 #### $EDITOR /etc/init.d/datto_sync<a name="initscript"></a>
-`#### PASTE HERE ####`<br />
 `#!/sbin/openrc-run`<br />
 `# $Id$`<br /><br />
 `imagefile="/mnt/backup/system.dd"`<br /><br />
@@ -107,10 +106,21 @@ I've attempted to make these steps as programmatic as possible, however please r
 &nbsp;`fi`<br />
 &nbsp;`einfo "Datto CBT is now in snapshot mode"`<br />
 `}`<br />
-`#### END HERE ####`<br />
 ***
 `chmod +x /etc/init.d/datto_sync`<br />
 `rc-update add datto_sync default`
 
 ***
 #### Preparing the system for first use<a name="firstuse"></a>
+
+`equery l sys-apps/bar || emerge -av sys-apps/bar`<br />
+`myroot=$(mount | grep "on / " | cut -d' ' -f1)`<br />
+`imagesize=$(df -h |\`<br />
+&nbsp;&nbsp;&nbsp;`grep $myroot |\`<br />
+&nbsp;&nbsp;&nbsp;`sed "s~^$myroot *~~" |\`<br />
+&nbsp;&nbsp;&nbsp;`cut -d' ' -f1 |\`<br />
+&nbsp;&nbsp;&nbsp;`tr '[:upper:]' '[:lower:]')`<br />
+`imagefile="/mnt/backup/system.dd"`<br />
+`dbdctl setup-snapshot $myroot /.datto 0`<br />
+`dd if=/dev/datto0 ibs=4k | bar -s${imagesize} | dd of=$imagefile obs=4k`<br />
+`dbdctl transition-to-incremental 0`<br />
