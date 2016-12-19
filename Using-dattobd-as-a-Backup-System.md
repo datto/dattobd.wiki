@@ -49,8 +49,11 @@ I've attempted to make these steps as programmatic as possible, however please r
 `mkdir -p ./lib/modules/$(uname -r)/misc`<br />
 `cp ~/tmp/dattobd/src/dattobd.ko ./lib/modules/$(uname -r)/misc`<br />
 `depmod -b . $(uname -r)`<br />
+`echo "dattobd" > etc/modules/dattobd`<br />
 `cp ~/tmp/dattobd/lib/libdattobd.so.0 ./usr/lib`<br />
 `cd ./usr/lib`<br />
 `ln -s libdattobd.so.0 libdattobd.so`<br />
 `cd ../..`<br />
 `cp ~/tmp/dattobd/app/dbdctl ./usr/bin`<br />
+`sed -i '/mopts="\$.mopts.,\$.REAL_ROOTFLAGS."/a \ \ \ \ good_msg "Starting Datto CBT"\n\ \ \ \ modprobe dattobd\n\ \ \ \ dbdctl reload-snapshot /dev/sda3 /.datto1 0' ./etc/initrd.d/00-rootdev.sh`<br />
+`find . -print0 | cpio --null -ov --format=newc | $mycompressor -9 > /boot/${myinitramfs}`<br />
