@@ -140,3 +140,59 @@ However, the initscript is designed to ensure that this is set correctly during 
 
 If you want to perform manual incremental backups during each session (perhaps you rarely reboot), then you can use the following script:
 
+`#!/bin/sh`<br /><br />
+`source_uuid="c0de1f3d-ecf8-4326-9417-907fd081475b"`<br />
+`mountdir="/mnt/backup"`<br />
+`imagefile="/mnt/backup/system.dd"`<br /><br />
+`# Test source`<br />
+`if [ ! -b "/dev/disk/by-uuid/${source_uuid}" ]`<br />
+&nbsp;`then`<br />
+&nbsp;&nbsp;&nbsp;`echo "Error source device \"$source_uuid\" does not exist"`<br />
+&nbsp;&nbsp;&nbsp;`exit 1`<br />
+`fi`<br /><br />
+`# Test destination`<br />
+`mount | grep -o "$mountdir" >/dev/null 2>&1`<br />
+`if [ $? -ne 0 ]`<br />
+&nbsp;`then`<br />
+&nbsp;&nbsp;&nbsp;`mount "$mountdir" >/dev/null 2>&1`<br />
+&nbsp;&nbsp;&nbsp;`if [ $? -ne 0 ]`<br />
+&nbsp;&nbsp;&nbsp;&nbsp;`then`<br />
+&nbsp;&nbsp;&nbsp;`echo "Error: backup storage \"$mountdir\" is not mounted"`<br />
+&nbsp;&nbsp;&nbsp;`exit 1`<br />
+&nbsp;&nbsp;&nbsp;`fi`<br />
+`elif [ ! -e "$imagefile" ]`<br />
+&nbsp;`then`<br />
+&nbsp;&nbsp;&nbsp;`echo "Error: backup image file \"$imagefile\" does not exist"`<br />
+&nbsp;&nbsp;&nbsp;`exit 1`<br />
+`fi`<br /><br />
+`file "$imagefile" | \`<br />
+&nbsp;&nbsp;&nbsp;`sed -e 's/.*UUID=//' -e 's/,.*//' | \`<br />
+&nbsp;&nbsp;&nbsp;`grep "$source_uuid" >/dev/null 2>&1`<br />
+`if [ $? -ne 0 ]`<br />
+&nbsp;`then`<br />
+&nbsp;&nbsp;&nbsp;`echo "Error: \"$imagefile\" is not a backup of \"$source_uuid\""`<br />
+&nbsp;&nbsp;&nbsp;`exit 1`<br />
+`fi`<br /><br />
+`# Test CBT`<br />
+`if [ ! -e /proc/datto-info ]`<br />
+&nbsp;`then`<br />
+&nbsp;&nbsp;&nbsp;`echo "Error: Datto CBT is not running"`<br />
+&nbsp;&nbsp;&nbsp;`exit 1`<br />
+`elif [ $(($(cat /proc/datto-info | grep state | cut -d':' -f2)-0)) -ne 2 ]`<br />
+&nbsp;`then`<br />
+&nbsp;&nbsp;&nbsp;`echo "Error: Datto CBT is not tracking changes"`<br />
+&nbsp;&nbsp;&nbsp;`exit 1`<br />
+`fi`<br /><br />
+`newcow=0`<br />
+`oldcow=$(cat /proc/datto-info | \`<br />
+&nbsp;&nbsp;&nbsp;&nbsp;`grep cow_file | \`<br />
+&nbsp;`grep -o -e "datto." | \`<br />
+&nbsp;`sed 's/datto//')`<br />
+`if [ $oldcow -eq 0 ]`<br />
+&nbsp;`then`<br />
+&nbsp;&nbsp;&nbsp;`newcow=1`<br />
+`fi`<br /><br />
+`dbdctl transition-to-snapshot /.datto${newcow} 0`<br />
+`update-img /dev/datto0 /.datto${oldcow} "$imagefile"`<br />
+`rm -f /.datto${oldcow}`<br />
+`dbdctl transition-to-incremental 0`<br />
