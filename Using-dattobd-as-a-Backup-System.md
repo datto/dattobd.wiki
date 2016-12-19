@@ -39,5 +39,5 @@ I've attempted to make these steps as programmatic as possible, however please r
 `mkdir -p ~/tmp/initramfs`<br />
 `cd ~/tmp/initramfs`<br />
 `myinitramfs=$(cat /boot/grub/grub.conf |\`<br />&nbsp;&nbsp;&nbsp;`grep initrd |\`<br />&nbsp;&nbsp;&nbsp;`grep "$(uname -r)" |\`<br />&nbsp;&nbsp;&nbsp;`cut -d'/' -f2)`<br />
-`mycompressor=$(file "/boot/$myinitramfs" |\`<br />&nbsp;&nbsp;&nbsp;`grep -o ":.*compressed" |\`<br />&nbsp;&nbsp;&nbsp;`cut -d' ' -f2)`
+`mycompressor=$(file "/boot/$myinitramfs" |\`<br />&nbsp;&nbsp;&nbsp;`grep -o ":.*compressed" |\`<br />&nbsp;&nbsp;&nbsp;`cut -d' ' -f2)`<br />
 `$mycompressor -c "/boot/${myinitramfs}" | cpio -i -d -H newc --no-absolute-filenames`<br />
