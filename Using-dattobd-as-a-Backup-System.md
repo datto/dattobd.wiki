@@ -88,7 +88,7 @@ I've attempted to make these steps as programmatic as possible, however please r
 &nbsp;`newcow=0`<br />
 &nbsp;`oldcow=$(cat /proc/datto-info | \`<br />
 &nbsp;&nbsp;`grep cow_file | \`<br />
-&nbsp;&nbsp;grep -o -e "datto." | \`<br />
+&nbsp;&nbsp;`grep -o -e "datto." | \`<br />
 &nbsp;&nbsp;`sed 's/datto//')`<br />
 &nbsp;`if [ $oldcow -eq 0 ]`<br />
 &nbsp;&nbsp;`then`<br />
