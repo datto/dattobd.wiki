@@ -5,7 +5,7 @@ These are step-by-step instructions for implementing the dattobd driver and tool
 #### Table of Contents
 - [Compiling](#compiling)
 - [Installing](#installing)
-- initramfs
+- [Custom initramfs](#initramfs)
 - init script
 - Basic usage
 
@@ -29,3 +29,9 @@ These are step-by-step instructions for implementing the dattobd driver and tool
 `cp doc/*.bz2 /usr/share/man/man8`<br />
 
 ***
+#### Custom initramfs<a name="initramfs"></a>
+`mkdir -p ~/tmp/initramfs`<br />
+`cd ~/tmp/initramfs`<br />
+`myinitramfs=$(cat /boot/grub/grub.conf |\`<br />&nbsp;&nbsp;&nbsp;`grep initrd |\`<br />&nbsp;&nbsp;&nbsp;`grep "$(uname -r)" |\`<br />&nbsp;&nbsp;&nbsp;`cut -d'/' -f2)`<br />
+`mycompressor=$(file "/boot/$myinitramfs" |\`<br />&nbsp;&nbsp;&nbsp;`grep -o ":.*compressed" |\`<br />&nbsp;&nbsp;&nbsp;`cut -d' ' -f2)`
+`$mycompressor -c "/boot/${myinitramfs}" | cpio -i -d -H newc --no-absolute-filenames`<br />
