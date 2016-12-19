@@ -4,7 +4,7 @@ These are step-by-step instructions for implementing the dattobd driver and tool
 ***
 #### Table of Contents
 - [Compiling](#compiling)
-- Installing
+- [Installing](#installing)
 - initramfs
 - init script
 - Basic usage
@@ -18,3 +18,14 @@ These are step-by-step instructions for implementing the dattobd driver and tool
 `sed -i "/CCFLAGS =/c\export CCFLAGS = $cf" Makefile`<br />
 `sed -i "s/usr\/local/usr/" Makefile`<br />
 `make all`<br />
+
+***
+#### Installing<a name="installing"></a>
+`make install`<br />
+`mkdir -p /lib/modules/$(uname -r)/misc`<br />
+`cp src/dattobd.ko /lib/modules/$(uname -r)/misc`<br />
+`depmod -a`<br />
+`bzip2 -9 doc/*.8`<br />
+`cp doc/*.bz2 /usr/share/man/man8`<br />
+
+***
