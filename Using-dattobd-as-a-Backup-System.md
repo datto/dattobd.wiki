@@ -12,8 +12,8 @@ I've attempted to make these steps as programmatic as possible, however please r
 - [Compiling](#compiling)
 - [Installing](#installing)
 - [Custom initramfs](#initramfs)
-- init script
-- Basic usage
+- [init script](#initscript)
+- [Basic usage](#usage)
 
 ***
 #### Compiling<a name="compiling"></a>
@@ -26,6 +26,7 @@ I've attempted to make these steps as programmatic as possible, however please r
 `sed -i "/CCFLAGS =/c\export CCFLAGS = $cf" Makefile`<br />
 `sed -i "s/usr\/local/usr/" Makefile`<br />
 `make all`<br />
+`strip --strip-debug src/dattobd.ko`<br />
 `strip --strip-unneeded app/dbdctl`<br />
 `strip --strip-unneeded utils/update-img`<br />
 `strip --strip-unneeded lib/libdattobd.so.0`<br />
@@ -58,3 +59,52 @@ I've attempted to make these steps as programmatic as possible, however please r
 `myroot=$(mount | grep "on / " | cut -d' ' -f1)
 `sed -i '/mopts="\$.mopts.,\$.REAL_ROOTFLAGS."/a \ \ \ \ good_msg "Starting Datto CBT"\n\ \ \ \ modprobe dattobd\n\ \ \ \ dbdctl reload-snapshot $myroot /.datto1 0' ./etc/initrd.d/00-rootdev.sh`<br />
 `find . -print0 | cpio --null -ov --format=newc | $mycompressor -9 > /boot/${myinitramfs}`<br />
+
+***
+#### /etc/init.d/datto_sync<a name="initscript"></a>
+`#!/sbin/openrc-run`<br />
+`# $Id$`<br /><br />
+`imagefile="/mnt/backup/system.dd"`<br /><br />
+`depend() {`<br />
+&nbsp;`use logger`<br />
+&nbsp;`need localmount`<br />
+`}`<br /><br />
+`start() {`<br />
+&nbsp;`einfo "Starting Datto CBT"`<br />
+&nbsp;`update-img /dev/datto0 /.datto0 "$imagefile"`<br />
+&nbsp;`rm -f /.datto0`<br />
+&nbsp;`dbdctl transition-to-incremental 0`<br />
+`}`<br /><br />
+`stop() {`<br /><br />
+&nbsp;`dattomode=$(cat /proc/datto-info | \`<br />
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`grep state | \`<br />
+&nbsp;&nbsp;&nbsp;&nbsp;`sed 's/^.*: //')`<br /><br />
+&nbsp;`if [ $dattomode -eq 3 ]`<br />
+&nbsp;&nbsp;`then`<br />
+&nbsp;&nbsp;&nbsp;&nbsp;`einfo "Datto CBT is already in snapshot mode"`<br />
+&nbsp;&nbsp;&nbsp;&nbsp;`exit 0`<br />
+&nbsp;`fi`<br /><br />
+&nbsp;`newcow=0`<br />
+&nbsp;`oldcow=$(cat /proc/datto-info | \`<br />
+&nbsp;&nbsp;`grep cow_file | \`<br />
+&nbsp;&nbsp;grep -o -e "datto." | \`<br />
+&nbsp;&nbsp;`sed 's/datto//')`<br />
+&nbsp;`if [ $oldcow -eq 0 ]`<br />
+&nbsp;&nbsp;`then`<br />
+&nbsp;&nbsp;`newcow=1`<br />
+&nbsp;`fi`<br /><br />
+&nbsp;`if [ $newcow -eq 0 ]`<br />
+&nbsp;&nbsp;`then`<br />
+&nbsp;&nbsp;&nbsp;&nbsp;`dbdctl transition-to-snapshot /.datto${newcow} 0`<br />
+&nbsp;&nbsp;&nbsp;&nbsp;`update-img /dev/datto0 /.datto${oldcow} "$imagefile"`<br />
+&nbsp;&nbsp;&nbsp;&nbsp;`rm -f /.datto${oldcow}`<br />
+&nbsp;&nbsp;&nbsp;&nbsp;`dbdctl transition-to-incremental 0`<br />
+&nbsp;&nbsp;&nbsp;&nbsp;`dbdctl transition-to-snapshot /.datto${oldcow} 0`<br />
+&nbsp;&nbsp;`else`<br />
+&nbsp;&nbsp;&nbsp;&nbsp;`dbdctl transition-to-snapshot /.datto${newcow} 0`<br />
+&nbsp;`fi`<br />
+&nbsp;`einfo "Datto CBT is now in snapshot mode"`<br />
+`}`<br />
+***
+`chmod +x /etc/init.d/datto_sync`<br />
+`rc-update add datto_sync default`
