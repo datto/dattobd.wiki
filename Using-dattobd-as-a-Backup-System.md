@@ -3,7 +3,7 @@
 These are step-by-step instructions for implementing the dattobd driver and tools as a simple backup system. The base system used is Gentoo, but this could be adapted to work on any GNU/Linux distro.
 ***
 
-### Notes
+### Note
 
 I've attempted to make these steps as programmatic as possible, however please review them to ensure they actually work on your specific system, as each is different. You may need to adapt them to your circumstances.
 ***
