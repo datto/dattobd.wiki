@@ -17,6 +17,8 @@ I've attempted to make these steps as programmatic as possible, however please r
 
 ***
 #### Compiling<a name="compiling"></a>
+`mkdir ~/tmp`<br />
+`cd ~/tmp`<br />
 `equery l dev-vcs/git || emerge -av dev-vcs/git`<br />
 `git clone https://github.com/datto/dattobd`<br />
 `cd dattobd`<br />
@@ -24,6 +26,9 @@ I've attempted to make these steps as programmatic as possible, however please r
 `sed -i "/CCFLAGS =/c\export CCFLAGS = $cf" Makefile`<br />
 `sed -i "s/usr\/local/usr/" Makefile`<br />
 `make all`<br />
+`strip --strip-unneeded app/dbdctl`<br />
+`strip --strip-unneeded utils/update-img`<br />
+`strip --strip-unneeded lib/libdattobd.so.0`<br />
 
 ***
 #### Installing<a name="installing"></a>
@@ -41,3 +46,11 @@ I've attempted to make these steps as programmatic as possible, however please r
 `myinitramfs=$(cat /boot/grub/grub.conf |\`<br />&nbsp;&nbsp;&nbsp;`grep initrd |\`<br />&nbsp;&nbsp;&nbsp;`grep "$(uname -r)" |\`<br />&nbsp;&nbsp;&nbsp;`cut -d'/' -f2)`<br />
 `mycompressor=$(file "/boot/$myinitramfs" |\`<br />&nbsp;&nbsp;&nbsp;`grep -o ":.*compressed" |\`<br />&nbsp;&nbsp;&nbsp;`cut -d' ' -f2)`<br />
 `$mycompressor -cd "/boot/${myinitramfs}" | cpio -i -d -H newc --no-absolute-filenames`<br />
+`mkdir -p ./lib/modules/$(uname -r)/misc`<br />
+`cp ~/tmp/dattobd/src/dattobd.ko ./lib/modules/$(uname -r)/misc`<br />
+`depmod -b . $(uname -r)`<br />
+`cp ~/tmp/dattobd/lib/libdattobd.so.0 ./usr/lib`<br />
+`cd ./usr/lib`<br />
+`ln -s libdattobd.so.0 libdattobd.so`<br />
+`cd ../..`<br />
+`cp ~/tmp/dattobd/app/dbdctl ./usr/bin`<br />
