@@ -200,9 +200,10 @@ If you want to perform manual incremental backups during each session (perhaps y
 `dbdctl transition-to-incremental 0`<br />
 ***
 Then ensure that "source_uuid" is set correctly for the root device:
+
 `mydev=$(mount | grep "on / " | cut -d' ' -f1 | cut -d'/' -f3)`<br />
 `myuuid=$(ls -l /dev/disk/by-uuid | grep $mydev | cut -d' ' -f9)`<br />
 `sed -i "s/^source_uuid.*/source_uuid=\"$myuuid\"/" /usr/local/sbin/datto_incremental_backup`<br />
 `chmod +x /usr/local/sbin/datto_incremental_backup`<br />
 ***
-You can now manually run datto_incremental_backup whenever you want to backup, or even add it to cron for periodic automatic backup.
+You can now manually run datto_incremental_backup whenever you want to backup, or even add it to cron for periodic automatic backups.
