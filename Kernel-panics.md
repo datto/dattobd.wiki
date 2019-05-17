@@ -72,3 +72,5 @@ gdb /path/to/dattobd.ko
 2391	
 2392	static int bio_needs_cow(struct bio *bio, struct inode *inode){
 ```
+
+See also: https://www.kernel.org/doc/html/latest/admin-guide/bug-hunting.html
