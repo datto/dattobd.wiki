@@ -43,6 +43,7 @@ git tag -u $GPGKEYID -m "Version 0.10.9" v0.10.9
 # Verify the correct key was used
 git tag -v v0.10.9
 
+git push upstream master
 git push upstream v0.10.9
 
 firefox https://github.com/datto/dattobd/releases/new
