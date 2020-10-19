@@ -14,6 +14,8 @@ Tags should be formatted as `v<major>.<minor>.<patch>` (e.g., v0.10.9).
 Tags should be signed with a GPG signing key. Ensure you are using GPG 2.1 or
 newer. As a reference, read the [Linux developer PGP guide](https://www.kernel.org/doc/html/latest/process/maintainer-pgp-guide.html).
 
+To push tags you'll also need a valid Github API token with push access: https://github.com/settings/tokens
+
 ## Release notes
 
 A changelog is prepared at the time of the release.
