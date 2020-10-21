@@ -122,7 +122,7 @@ I've attempted to make these steps as programmatic as possible, however please r
 &nbsp;&nbsp;&nbsp;`tr '[:upper:]' '[:lower:]')`<br />
 `imagefile="/mnt/backup/system.dd"`<br />
 `dbdctl setup-snapshot $myroot /.datto0 0`<br />
-`dd if=/dev/datto0 ibs=4k | bar -s${imagesize} | dd of=$imagefile obs=4k`<br />
+`dd if=/dev/datto0 ibs=4k | bar -s ${imagesize} | dd of=$imagefile obs=4k`<br />
 `dbdctl transition-to-incremental 0`<br />
 `dbdctl transition-to-snapshot /.datto1 0`<br />
 `rc-service datto_sync start`<br />
